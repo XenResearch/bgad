@@ -1,0 +1,113 @@
+\begin{thebibliography}{11}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Best et~al.(2010)Best, Nijhout, and Reed]{Best2010}
+Janet Best, H~Frederik Nijhout, and Michael Reed.
+\newblock Serotonin synthesis, release and reuptake in terminals: a
+  mathematical model.
+\newblock \emph{Theoretical Biology and Medical Modelling}, 7:\penalty0 34,
+  2010.
+\newblock \doi{10.1186/1742-4682-7-34}.
+\newblock PMC2942809, PMID 20723248.
+
+\bibitem[Blier and de~Montigny(1994)]{Blier1994}
+Pierre Blier and Claude de~Montigny.
+\newblock Current advances and trends in the treatment of depression.
+\newblock \emph{Trends in Pharmacological Sciences}, 15\penalty0 (7):\penalty0
+  220--226, 1994.
+\newblock \doi{10.1016/0165-6147(94)90315-8}.
+\newblock PMID 7940983.
+
+\bibitem[Holsboer(2000)]{Holsboer2000}
+Florian Holsboer.
+\newblock The corticosteroid receptor hypothesis of depression.
+\newblock \emph{Neuropsychopharmacology}, 23\penalty0 (5):\penalty0 477--501,
+  2000.
+\newblock \doi{10.1016/S0893-133X(00)00159-7}.
+\newblock PMID 11027914.
+
+\bibitem[Ising et~al.(2007)Ising, Horstmann, Kloiber, Lucae, Binder, Kern,
+  K{\"u}nzel, Pfennig, Uhr, and Holsboer]{Ising2007}
+Marcus Ising, Sonja Horstmann, Stefan Kloiber, Susanne Lucae, Elisabeth~B
+  Binder, Nikola Kern, Heike~E K{\"u}nzel, Andrea Pfennig, Manfred Uhr, and
+  Florian Holsboer.
+\newblock Combined dexamethasone/{CRH} test predicts treatment response in
+  major depression---a potential biomarker?
+\newblock \emph{Biological Psychiatry}, 62\penalty0 (1):\penalty0 47--54, 2007.
+\newblock \doi{10.1016/j.biopsych.2006.07.039}.
+\newblock PMID 17123470.
+
+\bibitem[Karin et~al.(2020)Karin, Raz, Tendler, Bar, Korem~Kohanim, Milo, and
+  Alon]{Karin2020}
+Omer Karin, Moriah Raz, Avichai Tendler, Alon Bar, Yael Korem~Kohanim, Tomer
+  Milo, and Uri Alon.
+\newblock A new model for the {HPA} axis explains dysregulation of stress
+  hormones on the timescale of weeks.
+\newblock \emph{Molecular Systems Biology}, 16\penalty0 (7):\penalty0 e9510,
+  2020.
+\newblock \doi{10.15252/msb.20209510}.
+\newblock PMC7364861, PMID 32672906.
+
+\bibitem[Kreiss and Lucki(1995)]{Kreiss1995}
+David~S Kreiss and Irwin Lucki.
+\newblock Effects of acute and repeated administration of antidepressant drugs
+  on extracellular levels of {5-hydroxytryptamine} measured \textit{in vivo}.
+\newblock \emph{Journal of Pharmacology and Experimental Therapeutics},
+  274\penalty0 (2):\penalty0 866--876, 1995.
+\newblock \doi{10.1016/S0022-3565(25)10650-2}.
+\newblock PMID 7636750.
+
+\bibitem[Le~Poul et~al.(2000)Le~Poul, Boni, Hanoun, Laporte, Laaris, Chauveau,
+  Hamon, and Lanfumey]{LePoul2000}
+E~Le~Poul, C~Boni, N~Hanoun, A~M Laporte, N~Laaris, J~Chauveau, M~Hamon, and
+  L~Lanfumey.
+\newblock Differential adaptation of brain {5-HT1A} and {5-HT1B} receptors and
+  {5-HT} transporter in rats treated chronically with fluoxetine.
+\newblock \emph{Neuropharmacology}, 39\penalty0 (1):\penalty0 110--122, 2000.
+\newblock \doi{10.1016/S0028-3908(99)00088-X}.
+\newblock PMID 10665824.
+
+\bibitem[Mena et~al.(2024)Mena, Cruikshank, Best, Nijhout, Reed, and
+  Hashemi]{Best2024}
+Sergio Mena, Allison Cruikshank, Janet Best, H~F Nijhout, Michael~C Reed, and
+  Parastoo Hashemi.
+\newblock Modulation of serotonin transporter expression by escitalopram under
+  inflammation.
+\newblock \emph{Communications Biology}, 7:\penalty0 710, 2024.
+\newblock \doi{10.1038/s42003-024-06240-3}.
+\newblock PMC11162477.
+
+\bibitem[Menke(2019)]{Menke2019}
+Andreas Menke.
+\newblock Is the {HPA} axis as target for depression outdated, or is there a
+  new hope?
+\newblock \emph{Frontiers in Psychiatry}, 10:\penalty0 101, 2019.
+\newblock \doi{10.3389/fpsyt.2019.00101}.
+\newblock PMC6413696, PMID 30890970.
+
+\bibitem[Milo et~al.(2025)Milo, Nir~Halber, Raz, Danan, Mayo, and
+  Alon]{Milo2025}
+Tomer Milo, Shiraz Nir~Halber, Moriya Raz, Dor Danan, Avi Mayo, and Uri Alon.
+\newblock Hormone circuit explains why most {HPA} drugs fail for mood disorders
+  and predicts the few that work.
+\newblock \emph{Molecular Systems Biology}, 21\penalty0 (3):\penalty0 254--273,
+  2025.
+\newblock \doi{10.1038/s44320-024-00083-0}.
+\newblock PMC11876312.
+
+\bibitem[Mizrachi et~al.(2023)Mizrachi, Tendler, Karin, Milo, Haran, Mayo, and
+  Alon]{Mizrachi2023}
+Ben~Ron Mizrachi, Avichai Tendler, Omer Karin, Tomer Milo, Dafna Haran, Avi
+  Mayo, and Uri Alon.
+\newblock Major depressive disorder and bistability in an {HPA-CNS} toggle
+  switch.
+\newblock \emph{PLOS Computational Biology}, 19\penalty0 (12):\penalty0
+  e1011645, 2023.
+\newblock \doi{10.1371/journal.pcbi.1011645}.
+\newblock PMC10699645, PMID 38055769.
+
+\end{thebibliography}

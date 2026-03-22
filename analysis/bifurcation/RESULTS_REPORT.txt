@@ -1,0 +1,220 @@
+======================================================================
+BIFURCATION ANALYSIS OF COUPLED HPA-SEROTONIN SYSTEM
+14 ODEs: 9 (serotonin, Best 2010) + 5 (HPA, Karin 2020)
+4 coupling terms (our contribution)
+======================================================================
+
+STEP 0: Finding true coupled steady state (no stress)...
+  e5ht = 0.00134352 uM (1.3435 nM)
+  cortisol x3 = 0.985275
+  C mass = 1.014945
+  A mass = 0.985275
+  Max |dy|: 4.3329e-11
+
+======================================================================
+ANALYSIS 1: Fixed points as a function of stress input
+======================================================================
+  Progress: 10/51 stress values (14.8s)
+  Progress: 20/51 stress values (29.1s)
+  Progress: 30/51 stress values (43.6s)
+  Progress: 40/51 stress values (58.0s)
+  Progress: 50/51 stress values (72.5s)
+  Total time: 73.9s
+
+   Stress    e5ht (uM)  e5ht_norm   Cortisol   C_mass   A_mass
+  --------------------------------------------------------------
+      0.0   0.00134352     0.6363     0.9853   1.0149   0.9853
+      0.5   0.00119397     0.6086     1.3885   1.0417   1.3886
+      1.0   0.00108605     0.5858     1.7569   1.0846   1.7570
+      1.5   0.00100904     0.5678     2.0810   1.1409   2.0810
+      2.0   0.00095205     0.5535     2.3624   1.2063   2.3621
+      2.5   0.00090825     0.5418     2.6071   1.2774   2.6064
+      3.0   0.00087342     0.5321     2.8219   1.3518   2.8209
+      3.5   0.00084491     0.5238     3.0126   1.4281   3.0113
+      4.0   0.00082099     0.5167     3.1837   1.5052   3.1822
+      4.5   0.00080054     0.5104     3.3388   1.5827   3.3372
+      5.0   0.00078275     0.5048     3.4807   1.6601   3.4789
+  Saved: /media/mansib/NVMe/Xenia/analysis/bifurcation/figures/01_fixed_points_vs_stress.png
+
+======================================================================
+ANALYSIS 2: Hysteresis test (increasing vs decreasing stress)
+======================================================================
+  Running FORWARD sweep (0 -> 5)...
+  Forward done in 38.8s
+  Running BACKWARD sweep (5 -> 0)...
+  Backward done in 38.3s
+
+  Max e5ht difference (forward vs backward): 1.90049328e-07
+  Max cortisol difference (forward vs backward): 1.40103725e-03
+  No hysteresis detected at current coupling strengths.
+  Saved: /media/mansib/NVMe/Xenia/analysis/bifurcation/figures/02_hysteresis.png
+
+======================================================================
+ANALYSIS 3: Jacobian eigenvalue analysis (bifurcation detection)
+======================================================================
+  Computed Jacobians for 51 stress values in 51.7s
+  >>> EIGENVALUE ZERO CROSSING at stress ~0.348 <<<
+  >>> EIGENVALUE ZERO CROSSING at stress ~0.978 <<<
+  >>> EIGENVALUE ZERO CROSSING at stress ~1.279 <<<
+  >>> EIGENVALUE ZERO CROSSING at stress ~1.506 <<<
+  >>> EIGENVALUE ZERO CROSSING at stress ~2.078 <<<
+  >>> EIGENVALUE ZERO CROSSING at stress ~2.499 <<<
+  >>> EIGENVALUE ZERO CROSSING at stress ~3.072 <<<
+  >>> EIGENVALUE ZERO CROSSING at stress ~3.723 <<<
+  >>> EIGENVALUE ZERO CROSSING at stress ~4.725 <<<
+  Found 9 bifurcation point(s)
+
+   Stress    Max Re(eig)  Stable?
+  -----------------------------------
+      0.0   1.033227e-12       NO
+      0.3  -7.270058e-13      YES
+      0.6   4.255736e-13       NO
+      0.9  -9.418015e-13      YES
+      1.2  -6.867160e-13      YES
+      1.5  -3.634267e-14      YES
+      1.8   4.506217e-13       NO
+      2.1   2.069345e-13       NO
+      2.4  -9.256728e-13      YES
+      2.7   2.953175e-13       NO
+      3.0  -6.254210e-13      YES
+      3.3  -2.132742e-13      YES
+      3.6  -3.491496e-13      YES
+      3.9   3.267871e-13       NO
+      4.2  -1.678360e-13      YES
+      4.5  -1.665464e-13      YES
+      4.8   1.101912e-13       NO
+  Saved: /media/mansib/NVMe/Xenia/analysis/bifurcation/figures/03_eigenvalues.png
+
+======================================================================
+ANALYSIS 4: IDO tipping point analysis (analytical)
+======================================================================
+  Baseline tryptophan import rate: 240.00 uM/hr
+  Baseline effective b_trp: 96.0 uM
+
+  TIPPING POINT (50% synthesis capacity): cortisol x3 = 2.568
+  TIPPING POINT (25% synthesis capacity): cortisol x3 = 3.834
+
+  Cortisol-dependent parameter modulation:
+     x3  b_trp_eff  Trp import   TPH Vmax   Combined  SERT mult
+  --------------------------------------------------------------
+    1.0      96.00      240.00     372.41     0.9310       1.00
+    1.5      85.24      228.46     346.93     0.8256       1.25
+    2.0      63.79      199.66     321.71     0.6691       1.50
+    2.5      44.94      165.00     299.70     0.5151       1.75
+    3.0      32.22      133.93     282.29     0.3938       1.99
+    3.5      23.38      107.02     267.76     0.2985       2.25
+    4.0      17.50       85.90     256.28     0.2293       2.50
+    5.0      10.67       57.14     240.00     0.1429       3.00
+  Saved: /media/mansib/NVMe/Xenia/analysis/bifurcation/figures/04_ido_tipping.png
+
+======================================================================
+ANALYSIS 5: SSRI failure boundary
+======================================================================
+  Running WITHOUT SSRI...
+  Done in 21.8s
+  Running WITH 80% SERT blockade...
+  Done in 31.3s
+
+  Baseline e5ht (no stress): 1.3435 nM
+  Rescue threshold (70% of baseline): 0.9405 nM
+
+   Stress   e5ht no SSRI   e5ht w/ SSRI  SSRI boost  Rescued?
+  --------------------------------------------------------------
+     0.00       1.343524       4.665929      247.3%       YES
+     0.25       1.264627       4.336135      242.9%       YES
+     0.50       1.193763       4.042556      238.6%       YES
+     0.75       1.134860       3.801275      235.0%       YES
+     1.00       1.085554       3.601134      231.7%       YES
+     1.25       1.043942       3.433553      228.9%       YES
+     1.50       1.008501       3.291878      226.4%       YES
+     1.75       0.978022       3.170931      224.2%       YES
+     2.00       0.951552       3.066677      222.3%       YES
+     2.25       0.928346       2.975972      220.6%       YES
+     2.50       0.907818       2.896352      219.0%       YES
+     2.75       0.889508       2.825882      217.7%       YES
+     3.00       0.873052       2.763031      216.5%       YES
+     3.25       0.858157       2.706578      215.4%       YES
+     3.50       0.844592       2.655544      214.4%       YES
+     3.75       0.832166       2.609135      213.5%       YES
+     4.00       0.820724       2.566705      212.7%       YES
+     4.25       0.810139       2.527721      212.0%       YES
+     4.50       0.800305       2.491742      211.3%       YES
+     4.75       0.791133       2.458399      210.7%       YES
+     5.00       0.782547       2.427383      210.2%       YES
+
+  SSRI rescues serotonin at all tested stress levels (or never needed)
+  Saved: /media/mansib/NVMe/Xenia/analysis/bifurcation/figures/05_ssri_failure.png
+
+======================================================================
+ANALYSIS 6: Phase portrait (2D nullclines and vector field)
+======================================================================
+  Saved: /media/mansib/NVMe/Xenia/analysis/bifurcation/figures/06_phase_portrait.png
+
+  Phase portrait analysis complete for stress = [0.0, 0.5, 1.0, 2.0]
+  Visual inspection of nullcline intersections is in the figure.
+  1 intersection = monostable, 3 intersections = bistable
+
+======================================================================
+ANALYSIS 7: Coupling strength sweep
+======================================================================
+  Testing whether stronger coupling produces a bifurcation...
+
+  Coupling multiplier: 1.0x
+  Forward sweep done in 33.1s
+  Max hysteresis gap (e5ht): 2.37905489e-07
+  Max Re(eig) at stress=2.5: -2.496744e-13
+
+  Coupling multiplier: 2.0x
+  Forward sweep done in 32.9s
+  Max hysteresis gap (e5ht): 3.83780920e-07
+  Max Re(eig) at stress=2.5: 1.962432e-13
+
+  Coupling multiplier: 3.0x
+  Forward sweep done in 32.6s
+  Max hysteresis gap (e5ht): 5.38037624e-07
+  Max Re(eig) at stress=2.5: -2.492598e-13
+
+  Coupling multiplier: 5.0x
+  Forward sweep done in 33.1s
+  Max hysteresis gap (e5ht): 8.35306338e-07
+  Max Re(eig) at stress=2.5: -6.690734e-13
+
+  Coupling multiplier: 7.0x
+  Forward sweep done in 34.2s
+  Max hysteresis gap (e5ht): 1.06803100e-06
+  Max Re(eig) at stress=2.5: 3.218549e-13
+
+  Coupling multiplier: 10.0x
+  Forward sweep done in 33.2s
+  Max hysteresis gap (e5ht): 1.26300797e-06
+  Max Re(eig) at stress=2.5: -6.958961e-13
+  Saved: /media/mansib/NVMe/Xenia/analysis/bifurcation/figures/07_coupling_sweep.png
+
+======================================================================
+ANALYSIS 8 (BONUS): Open-loop gain of the positive feedback loop
+======================================================================
+  g1(1) = 0.984615
+  g2(1) = 0.984615
+  dx3/du at baseline: 0.969467
+
+  Max |dCRH_mult/de5ht_norm|: 0.6873
+  (Occurs near e5ht_norm ~ 0.396)
+  de5ht_norm/de5ht at baseline: 325.52
+
+  Open-loop gain analysis:
+   Stress  Loop Gain  Bistable?
+  ------------------------------
+      0.5   0.013330         NO
+      1.0   0.026660         NO
+      2.0   0.053320         NO
+      3.0   0.079980         NO
+      5.0   0.133301         NO
+
+  For bistability, the open-loop gain must exceed 1.
+  If gain < 1 at all stress levels, the system is STRUCTURALLY MONOSTABLE
+  with the current coupling strengths.
+  Saved: /media/mansib/NVMe/Xenia/analysis/bifurcation/figures/08_loop_gain.png
+
+======================================================================
+TOTAL ANALYSIS TIME: 818.5s (13.6 min)
+======================================================================

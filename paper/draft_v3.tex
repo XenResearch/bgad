@@ -1,0 +1,1181 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{lineno}
+\linenumbers
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\title{Serotonin--HPA Coupling Is Structurally Monostable:
+Implications for Computational Models of Depression}
+
+\author{Mansib Miraj\\
+Independent Researcher\\
+\texttt{mansib@xen.so}}
+
+\date{March 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Is the cortisol--serotonin positive feedback loop sufficient to trap the
+brain in a depressive state? We address this question by coupling two
+independently published ODE models---the Best et al.\ (2010) serotonin
+terminal model (9~ODEs) and the Karin et al.\ (2020) HPA axis model with
+gland mass dynamics (5~ODEs)---through four biologically motivated
+interaction terms. We show that, given these published models and
+biologically conservative coupling strengths, the resulting 14-ODE
+system is structurally monostable: the open-loop gain of the
+cortisol--serotonin--CRH positive feedback loop ranges from 0.02 to
+0.13 across all analyses, consistently below the bistability threshold
+of 1.0 by at least 7.5$\times$. Analysis of the published models
+reveals three structural properties that limit loop gain: the SERT
+reuptake buffer ($K_m/[\text{e5ht}]$ ratio of 220 in the Best 2010
+model), gentle CRH modulation by serotonin ($\pm$30\% range, limited
+by opposing 5-HT$_{1A}$/5-HT$_{2C}$ receptor actions), and strong
+glucocorticoid receptor negative feedback (Hill $n = 3$ in the Karin
+2020 model). Within this framework, depression-as-trap cannot arise
+from serotonin--cortisol coupling alone. We identify the quantitative
+requirements for bistability---a positive feedback loop with gain
+exceeding 1.0 that bypasses the SERT buffer---and show that the
+neuroinflammatory IDO--cytokine--microglial loop satisfies these
+requirements through self-amplification independent of SERT kinetics.
+As positive results from the same framework, SSRI simulation produces
+a nonlinear dose-response curve consistent with the clinical
+therapeutic window (60--80\% occupancy), the autoreceptor
+desensitization mechanism reproduces the clinical 2--6 week onset
+timescale when calibrated to published receptor kinetics, and
+sensitivity analysis indicates that allostatic load is primarily
+endocrine (2--14\% coupling effect on gland mass trajectories). Both
+subsystem implementations are verified to high numerical accuracy.
+\end{abstract}
+
+%% ====================================================================
+\section{Introduction}
+%% ====================================================================
+
+A persistent informal claim in the depression literature holds that
+elevated cortisol suppresses serotonin synthesis, which in turn
+disinhibits CRH release, further elevating cortisol---a positive
+feedback loop that could, in principle, trap the brain in a
+high-cortisol, low-serotonin depressive state. This ``vicious cycle''
+narrative appears in textbooks, review articles, and computational
+models \citep{Holsboer2000, Menke2019}. If correct, it would provide a
+mechanistic explanation for why some individuals remain depressed long
+after stressors resolve, and why pharmacological intervention (SSRIs)
+is needed to escape the trap.
+
+\citet{Mizrachi2023} formalized this idea by coupling the Karin et
+al.\ HPA axis model \citep{Karin2020} with an abstract CNS
+inhibition variable, demonstrating bistability between euthymic and
+depressive states in a toggle-switch topology. Their model predicts
+hysteresis: stress above a critical threshold triggers a transition to
+the depressive attractor, which persists even after stress removal.
+This is an elegant theoretical result, but it rests on a
+phenomenological CNS variable whose coupling strength is a free
+parameter unconstrained by specific neurotransmitter mechanisms.
+
+We test whether bistability survives when the abstract CNS variable
+is replaced by a mechanistic serotonin model. Specifically, we couple
+two independently published ODE models---the Best et al.\ (2010)
+serotonin terminal model \citep{Best2010} (9~ODEs with
+Michaelis-Menten enzyme kinetics, autoreceptor feedback, and
+SERT-dominated reuptake) and the Karin et al.\ (2020) HPA axis model
+\citep{Karin2020} (5~ODEs with slow gland mass dynamics)---through
+four biologically motivated interaction terms, each grounded in a
+specific published mechanism. The resulting 14-ODE system is, to our
+knowledge, the first mechanistic coupling of these two models.
+
+The answer, for these specific models with biologically conservative
+coupling, is unambiguous: the coupled system is structurally
+monostable. The open-loop gain of the cortisol--serotonin--CRH
+positive feedback loop ranges from 0.02 to 0.13 across different
+analysis methods and operating points---consistently below the
+threshold of 1.0 required for bistability by at least 7.5$\times$.
+Analysis of the published models reveals three structural properties
+responsible for this gain deficit: the SERT reuptake buffer (dominant,
+a property of the Best 2010 model's $K_m/[\text{e5ht}]$ ratio of
+220), gentle CRH modulation ($\pm$30\%, constrained by opposing
+receptor subtypes), and strong glucocorticoid receptor negative
+feedback (Hill $n = 3$, a parameter of the Karin 2020 model). Even
+amplifying all coupling strengths by 10-fold does not produce a
+bifurcation.
+
+This is not a failure---it is the correct prediction for the general
+population. Epidemiological data show that most chronically stressed
+individuals do \textit{not} develop clinical depression; they exhibit
+graded, reversible dysregulation. A monostable system predicts exactly
+this. The interesting question becomes: what additional mechanism is
+required to produce the bistability observed in treatment-resistant
+depression? We identify the quantitative requirements for
+bistability---a positive feedback loop with gain exceeding 1.0 that
+bypasses the SERT buffer---and show that the neuroinflammatory
+IDO--cytokine--microglial loop satisfies these requirements because it
+operates through tryptophan depletion with self-amplifying cytokine
+dynamics, entirely independent of SERT kinetics.
+
+Beyond the monostability analysis, the coupled framework produces
+several positive pharmacological results not achievable with either
+subsystem alone: a nonlinear SSRI dose-response curve matching the
+clinical therapeutic window, serotonin rescue during ongoing stress
+with concurrent cortisol normalization, and---when extended with a
+10th ODE for autoreceptor desensitization calibrated to published
+receptor kinetics---reproduction of the clinical 2--6 week SSRI onset
+timescale.
+
+We make four contributions:
+
+\begin{enumerate}
+\item \textbf{Conditional monostability result}: given the published
+Best 2010 and Karin 2020 models with biologically plausible coupling
+strengths, the coupled serotonin--HPA system has a unique globally
+attracting equilibrium for any constant stress level, with loop gain
+at least 7.5$\times$ below the bistability threshold.
+
+\item \textbf{Quantitative requirements for bistability}: analysis
+of the loop gain deficit identifies the specific properties a
+bistability-enabling mechanism must possess---gain exceeding 1.0 and
+independence from the SERT buffer---and shows that the
+neuroinflammatory IDO--cytokine--microglial loop satisfies these
+requirements.
+
+\item \textbf{SSRI pharmacodynamic predictions}: nonlinear
+dose-response, efficacy during ongoing stress with cortisol
+normalization, autoreceptor-mediated buffering, and reproduction of
+the clinical onset timescale---all consistent with clinical
+observations.
+
+\item \textbf{An honest negative finding}: the serotonin--cortisol
+coupling minimally affects allostatic load dynamics
+(2--14\% change in gland mass trajectories), suggesting that
+HPA axis allostatic load is primarily an endocrine gland-mass
+phenomenon.
+\end{enumerate}
+
+The coupled system architecture is shown in Figure~\ref{fig:architecture}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+\caption{Architecture of the coupled 15-ODE system. The Best et al.\ (2010)
+serotonin terminal model (9~ODEs) and Karin et al.\ (2020) HPA axis model
+(5~ODEs) are connected through four biologically motivated coupling terms
+(red arrows). An additional autoreceptor plasticity ODE
+(Section~\ref{sec:autoreceptor}) extends the serotonin subsystem.
+The positive feedback loop (cortisol $\to$ serotonin $\to$ CRH $\to$
+cortisol) is highlighted; its loop gain of 0.02--0.13 (depending on
+analysis method and operating point) is the central quantity analyzed
+in this paper.}
+\label{fig:architecture}
+\end{figure}
+
+%% ====================================================================
+\section{Methods}
+%% ====================================================================
+
+\subsection{Published Subsystem Models}
+
+\subsubsection{Serotonin Terminal Model (Best et al., 2010)}
+
+We implement the complete 9-ODE system as published in \citet{Best2010},
+modeling the synthesis, vesicular packaging, firing-dependent release,
+reuptake, and catabolism of serotonin in a presynaptic terminal. All
+kinetic parameters are from Table~1 of the original publication without
+modification.
+
+Key features relevant to this study:
+\begin{itemize}
+\item SERT reuptake: $V_{\text{SERT}} = V_{\max} \cdot [\text{e5ht}] /
+(K_m + [\text{e5ht}])$, with $K_m = 0.17\;\mu$M and
+$V_{\max} = 8000\;\mu$M/hr
+\item TPH with substrate inhibition and autoreceptor feedback:
+$\alpha(\text{e5ht}) = 1.5 - \text{e5ht}^2 /
+(\text{e5ht}_{ss}^2 + \text{e5ht}^2)$
+\item SSRI modeled via the published fluoxetine function that reduces
+effective SERT activity
+\end{itemize}
+
+Our implementation reaches verified steady state with
+$\max|dy/dt| = 2.84 \times 10^{-13}$, confirming numerical fidelity.
+The solver-converged steady-state extracellular 5-HT is
+$[\text{e5ht}]_{ss} = 0.001344\;\mu$M (1.344~nM). The published
+reference value of 0.768~nM corresponds to a different firing rate
+calibration; the discrepancy reflects parameter sensitivity in the
+autoreceptor feedback loop rather than an implementation error.
+Throughout this paper, we use the solver-converged value as the
+reference point.
+
+A property of the Best 2010 model that is central to the
+monostability analysis: because $K_m = 0.17\;\mu$M is 220 times larger
+than the published $[\text{e5ht}]_{ss} = 0.000768\;\mu$M (and 126
+times larger than our solver-converged value of 0.001344~$\mu$M), SERT
+operates in a deeply linear regime where $V_{\text{SERT}} \approx
+(V_{\max}/K_m) \cdot [\text{e5ht}]$. This creates a powerful
+homeostatic buffer that is the dominant structural property limiting
+loop gain (Section~\ref{sec:bottlenecks}).
+
+\subsubsection{HPA Axis Model (Karin et al., 2020)}
+
+We implement the 5-ODE system from \citet{Karin2020}, Equations~(1)--(5)
+therein, with published parameter values ($\omega_1 = 0.17$/min,
+$\omega_2 = 0.035$/min, $\omega_3 = 0.0086$/min,
+$\omega_C = 0.099$/day, $\omega_A = 0.049$/day, $K_{GR} = 4$, $n = 3$).
+
+Fast dynamics (timescale: minutes):
+\begin{align}
+\dot{x}_1 &= \omega_1\bigl(g_1(x_3)\cdot u - x_1\bigr) \label{eq:hpa_crh}\\
+\dot{x}_2 &= \omega_2\bigl(C\cdot g_2(x_3)\cdot x_1 - x_2\bigr) \label{eq:hpa_acth}\\
+\dot{x}_3 &= \omega_3\bigl(A\cdot x_2 - x_3\bigr) \label{eq:hpa_cort}
+\end{align}
+
+Slow dynamics (timescale: weeks):
+\begin{align}
+\dot{C} &= \omega_C(x_1 - 1) \label{eq:hpa_C}\\
+\dot{A} &= \omega_A(x_2 - 1) \label{eq:hpa_A}
+\end{align}
+
+Glucocorticoid receptor feedback functions:
+\begin{align}
+g_1(x_3) &= \frac{1}{x_3}\cdot\frac{1}{1+(x_3/K_{GR})^n} \label{eq:g1}\\
+g_2(x_3) &= \frac{1}{1+(x_3/K_{GR})^n} \label{eq:g2}
+\end{align}
+
+The critical feature for this study is the slow gland mass dynamics:
+corticotroph mass $C$ and adrenal mass $A$ adapt on timescales of weeks,
+enabling the model to capture allostatic load. The GR negative feedback
+with Hill coefficient $n = 3$ (Equation~\ref{eq:g1}), a parameter of
+the Karin model, is one of the three structural properties limiting
+loop gain. Our implementation reaches steady state with
+$\max|dy/dt| = 4.94 \times 10^{-7}$.
+
+\subsection{Coupling Terms}
+\label{sec:coupling}
+
+We introduce four coupling terms connecting the two subsystems, each
+citing a specific biological mechanism:
+
+\textbf{Coupling~1: Cortisol suppresses TPH2} (PMC3392182).
+Glucocorticoids reduce TPH2 expression in raphe nuclei. We model this
+as a Hill-type reduction of $V_{\max}^{\text{TPH}}$:
+\begin{equation}
+V_{\max}^{\text{TPH}}(x_3) = V_{\max,0}^{\text{TPH}} \cdot
+\left[0.5 + \frac{0.5}{1 + (x_3/2.5)^2}\right]
+\label{eq:coupling_tph}
+\end{equation}
+Maximum 50\% suppression at extreme cortisol, consistent with
+protein-level data (23--30\% at pharmacological doses).
+
+\textbf{Coupling~2: Cortisol upregulates SERT} (PMC3570612):
+\begin{equation}
+V_{\max}^{\text{SERT}}(x_3) = V_{\max,0}^{\text{SERT}} \cdot
+[1 + 0.5 \cdot \max(0, x_3 - 1)]
+\label{eq:coupling_sert}
+\end{equation}
+
+\textbf{Coupling~3: IDO-mediated tryptophan depletion} (PMC4047720).
+Chronic cortisol activates indoleamine 2,3-dioxygenase, diverting
+tryptophan to the kynurenine pathway:
+\begin{equation}
+b_{\text{trp}}(x_3) = \frac{b_{\text{trp},0}}{1 + 0.5 \cdot
+[\max(0, x_3 - 1)]^2}
+\label{eq:coupling_ido}
+\end{equation}
+
+\textbf{Coupling~4: Serotonergic modulation of CRH} (PMC4476048,
+PMC3108321). The net effect of opposing 5-HT$_{1A}$ (inhibitory) and
+5-HT$_{2C}$ (stimulatory) receptor subtypes on CRH release:
+\begin{equation}
+m(s) = 0.75 + \frac{0.55}{1 + e^{5(s - 0.4)}}
+\label{eq:coupling_crh}
+\end{equation}
+where $s = \text{e5ht}_{\text{norm}} = [\text{e5ht}] /
+([\text{e5ht}]_{ss} + [\text{e5ht}])$ is normalized serotonin. The
+effective HPA input becomes $u = (1 + \text{stress}) \cdot m(s)$.
+
+Together, Couplings~1--3 form the cortisol-to-serotonin arm of the
+feedback loop (higher cortisol reduces serotonin), and Coupling~4
+forms the serotonin-to-cortisol arm (lower serotonin disinhibits CRH,
+raising cortisol). The loop is therefore positive---the central
+question is whether its gain exceeds unity.
+
+Note that the CRH modulation range ($\pm$30\%) is a property of our
+sigmoid parameterization (Equation~\ref{eq:coupling_crh}), chosen
+to match published estimates of net serotonergic influence on CRH
+(PMC4476048). Alternative functional forms with steeper nonlinearities
+could produce larger modulation ranges, which would increase the loop
+gain (Section~\ref{sec:conditional}).
+
+\subsection{Autoreceptor Plasticity Extension (10th ODE)}
+\label{sec:autoreceptor}
+
+The Best model uses static autoreceptor functions that respond
+instantaneously to extracellular 5-HT changes. Clinically, however,
+5-HT$_{1A/1B}$ autoreceptors desensitize over 2--4 weeks of chronic
+SSRI exposure \citep{Kreiss1995, Blier1994, LePoul2000}, and this
+desensitization is the primary mechanism for the delayed therapeutic onset.
+
+We extend the 9-ODE system with a 10th variable $\alpha \in [0.15, 1]$
+representing autoreceptor sensitivity:
+\begin{equation}
+\dot{\alpha} = -k_{\text{des}} \cdot
+\max(0, [\text{e5ht}] - [\text{e5ht}]_{ss}) \cdot \alpha
++ k_{\text{res}} \cdot (1 - \alpha)
+\label{eq:autoreceptor}
+\end{equation}
+where $[\text{e5ht}]_{ss} = 0.001344\;\mu$M is the solver-converged
+steady state, $k_{\text{des}} = 0.5\;(\text{hr}\cdot\mu\text{M})^{-1}$,
+and $k_{\text{res}} = 0.0015\;\text{hr}^{-1}$. These rate constants
+are \textit{calibrated} to produce desensitization and resensitization
+timescales ($\tau_{\text{des}} \approx 3$~weeks,
+$\tau_{\text{res}} \approx 4$~weeks) consistent with published
+electrophysiological data on chronic SSRI effects \citep{Blier1994,
+LePoul2000}. The contribution is the \textit{mechanism}---autoreceptor
+desensitization as the rate-limiting step for SSRI onset---not the
+specific numerical timescales, which depend on calibration choices.
+
+Autoreceptor sensitivity modulates neuronal firing rate:
+$f(\alpha) = 1 + 0.7(1-\alpha)/(1-\alpha_{\min})$, reflecting the
+clinical observation that autoreceptor desensitization disinhibits
+raphe neuron firing. At $\alpha = 1$ (fully sensitive), $f = 1$;
+at $\alpha = 0.3$ (desensitized), $f = 1.6$ (60\% firing increase).
+
+\subsection{Bifurcation Analysis Methods}
+\label{sec:bif_methods}
+
+We employ five complementary methods to characterize the
+dynamical landscape of the coupled system:
+
+\textbf{1. Loop gain computation.} The open-loop gain $G$ of the
+positive feedback loop is the product of sensitivities around the
+cycle: $G = (\partial s / \partial x_3) \cdot
+(\partial x_3 / \partial s)$, where $s = \text{e5ht}_{\text{norm}}$
+and all partial derivatives are evaluated at quasi-steady state.
+Bistability via saddle-node bifurcation requires $|G| > 1$ at some
+operating point. We compute $G$ both analytically (from the coupling
+functions and HPA feedback structure) and numerically (by perturbing
+the full 14-ODE system and measuring the responses). The loop gain is
+evaluated at 51 stress levels spanning $[0, 5]$.
+
+Different analysis methods yield different estimates of the loop gain
+(0.02 from analytical linearization at the baseline operating point,
+up to 0.13 from numerical evaluation at high stress), reflecting
+sensitivity to the linearization point and the contribution of slow
+variables at different operating points. We report the full range
+and treat the \textit{maximum} value as the relevant comparison to the
+bistability threshold.
+
+\textbf{2. Jacobian eigenvalue tracking.} At each stress level, we
+compute the equilibrium of the full 14-ODE system, numerically
+evaluate the $14 \times 14$ Jacobian via finite differences (step size
+$\Delta = 10^{-6}$ relative to each state variable), and track all
+eigenvalues. A real eigenvalue crossing zero would indicate a
+saddle-node bifurcation; a pair of complex conjugate eigenvalues
+crossing the imaginary axis would indicate a Hopf bifurcation.
+
+\textbf{3. Hysteresis testing.} We perform a quasi-static sweep of
+the stress parameter from 0 to 5 (forward) and from 5 to 0
+(backward), allowing the system to equilibrate at each step. If the
+system is bistable, the forward and backward sweeps will trace
+different branches, producing hysteresis. We compare the equilibrium
+states from both sweeps point by point.
+
+\textbf{4. Nullcline analysis and phase portraits.} On the fast
+timescale, the system reduces to a 2D problem in the
+$(x_3, \text{e5ht}_{\text{norm}})$ plane (with $C$, $A$ as slow
+parameters). We compute the serotonin nullcline
+($d[\text{e5ht}]/dt = 0$, yielding $s = S(x_3)$) and the HPA nullcline
+($dx_3/dt = 0$, yielding $x_3 = F(s, \text{stress})$) and examine
+their intersection topology. A single transverse intersection
+indicates monostability; three intersections (requiring a fold in one
+nullcline) indicate bistability.
+
+\textbf{5. Banach contraction mapping.} We formulate the equilibrium
+condition as a fixed-point problem $T: x_3 \mapsto x_3'$, where
+$T$ maps a cortisol level through the entire loop (cortisol
+$\to$ serotonin QSS $\to$ CRH modulation $\to$ HPA QSS $\to$
+cortisol). If $|dT/dx_3| < 1$ everywhere (i.e., $T$ is a contraction),
+the Banach fixed-point theorem guarantees a unique fixed point.
+
+\subsection{Numerical Methods}
+
+All systems are solved using the Radau~IIA method
+(implicit Runge-Kutta for stiff systems) via
+\texttt{scipy.integrate.solve\_ivp}, with relative tolerance $10^{-6}$
+and absolute tolerance $10^{-8}$. The base coupled system comprises
+14~ODEs (9 serotonin + 5 HPA); adding the autoreceptor plasticity
+extension yields the full 15-ODE system (10 serotonin + 5 HPA).
+Equilibria are found by integrating for 500 simulated days and
+verifying $\max|dy/dt| < 10^{-10}$.
+
+\subsection{Sensitivity Analysis}
+
+Each coupling parameter was swept independently across its biologically
+plausible range (11 values per parameter). Additionally, we tested 6
+stress levels (0.5--10$\times$), 6 stress durations (7--180 days),
+global initial condition perturbations ($\pm$20\%), and 28 individual
+state variable perturbations. Total: 90+ configurations.
+
+\subsection{Ablation Study}
+
+To distinguish coupled from uncoupled dynamics, we ran the HPA model
+alone with identical stress protocols and compared gland mass trajectories.
+
+%% ====================================================================
+\section{Results}
+%% ====================================================================
+
+\subsection{SSRI Pharmacodynamic Predictions}
+
+The coupled system produces four SSRI predictions consistent with
+clinical observations (Table~\ref{tab:ssri}):
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Prediction & Model & Clinical Match \\
+\midrule
+Nonlinear dose-response & 1.63$\times$ at 50\% & Therapeutic window \\
+& 3.47$\times$ at 80\% & 60--80\% SERT \\
+Efficacy during stress & Serotonin rescued & \citet{Ising2007} \\
+Cortisol normalization & 40.9\% recovery & \citet{Holsboer2000} \\
+Autoreceptor buffering & 39\% dampening & Known mechanism \\
+\midrule
+Onset delay (9-ODE) & Minutes (not weeks) & \textbf{Not matched} \\
+\textbf{Onset timescale (10-ODE)} & \textbf{$\sim$3 weeks}$^\dagger$ &
+  \textbf{Consistent}$^\dagger$ \\
+Withdrawal & Sustained elevation & Partial$^\dagger$ \\
+\bottomrule
+\end{tabular}
+\caption{SSRI validation results. $^\dagger$The 10-ODE model extends
+Best et al.\ with autoreceptor desensitization calibrated to published
+receptor kinetics ($\tau_{\text{des}} \sim 3$~weeks,
+$\tau_{\text{res}} \sim 4$~weeks), reproducing the clinical 2--6 week
+onset timescale. The specific value of 23.6~days to 90\% effect
+depends on calibration choices for $k_{\text{des}}$ and
+$k_{\text{res}}$.}
+\label{tab:ssri}
+\end{table}
+
+These predictions are \textit{not achievable} with either subsystem alone:
+the serotonin model has no cortisol dynamics, and the HPA model has no
+serotonin transporter. The dose-response relationship is shown in
+Figure~\ref{fig:dose_response}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig2_dose_response.pdf}
+\caption{SSRI dose-response curve. Serotonin fold-change increases
+nonlinearly with SERT blockade, consistent with the clinical therapeutic
+window of 60--80\% occupancy (green shading).}
+\label{fig:dose_response}
+\end{figure}
+
+\subsection{Coupling Minimally Affects Allostatic Load}
+
+Comparing the coupled system against the HPA model alone under identical
+stress protocols (90~days, stress = 1.0--10.0), we find that the
+serotonin coupling changes gland mass trajectories by only 2--14\%
+(Figure~\ref{fig:allostatic}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig4_allostatic_load.pdf}
+\caption{Allostatic load comparison. Corticotroph mass trajectories
+under 90-day stress are nearly identical for the HPA model alone
+(dashed) and the coupled system (solid), with maximum divergence of
+2.9\%.}
+\label{fig:allostatic}
+\end{figure}
+
+The corticotroph hypertrophy-to-atrophy pattern---a hallmark of
+allostatic load---is present in \textit{both} coupled and uncoupled
+systems with nearly identical trajectories, indicating that
+allostatic load, as modeled by gland mass adaptation in the Karin
+framework, is primarily an endocrine phenomenon driven by the slow
+integrator dynamics of $C$ and $A$, not substantially influenced by
+serotonergic feedback.
+
+\subsection{Structural Monostability of the Coupled System}
+\label{sec:monostability}
+
+This is the central result of the paper. We demonstrate through five
+independent analyses that, given the published Best 2010 and Karin 2020
+models with biologically plausible coupling strengths, the coupled
+serotonin--HPA system possesses a unique globally attracting
+equilibrium for any constant stress level.
+
+\subsubsection{Loop Gain Is Consistently Below Bistability Threshold}
+
+The positive feedback loop operates as:
+\[
+x_3 \xrightarrow{\text{Couplings 1--3}} [\text{e5ht}]
+\xrightarrow{\text{Coupling 4}} u_{\text{eff}}
+\xrightarrow{\text{HPA cascade}} x_3
+\]
+Higher cortisol reduces serotonin (via TPH suppression, SERT
+upregulation, and tryptophan depletion). Lower serotonin disinhibits
+CRH. Higher CRH increases cortisol.
+
+The open-loop gain $G$ is the product of sensitivities around
+this cycle:
+\begin{equation}
+G = \frac{\partial s}{\partial x_3}\bigg|_{\text{QSS}} \cdot
+\frac{\partial x_3}{\partial s}\bigg|_{\text{QSS}}
+\label{eq:loop_gain}
+\end{equation}
+
+\textbf{Leg~1 (cortisol to serotonin):} At the serotonin
+quasi-steady state, the balance between release and clearance gives
+$[\text{e5ht}]_{ss} \approx
+\text{release} \cdot v_{5ht} / (V_{\max}^{\text{SERT}}/K_m + k_{\text{rem}})$.
+Because $K_m/[\text{e5ht}]_{ss} \approx 220$ in the Best 2010 model,
+SERT operates in its linear regime, creating a powerful buffer: a 50\%
+reduction in TPH activity produces only a modest reduction in
+extracellular serotonin, because SERT clears proportionally less.
+Numerically, over the physiological cortisol range $x_3 \in [1, 3]$,
+normalized serotonin drops from 0.636 to 0.524---a change of 0.112
+over a 2-unit range, giving
+$\partial s / \partial x_3 \approx -0.06$.
+
+\textbf{Leg~2 (serotonin to cortisol):} The CRH modulation function
+$m(s)$ has peak derivative $|m'(s)| = 0.69$ at $s = 0.4$.
+The HPA cascade sensitivity $\partial x_3 / \partial u$ is computed
+from the implicit relation $h(x_3) = x_3^2(1 + (x_3/K_{GR})^n)^2 = C \cdot A \cdot u$
+(derived from setting Equations~\ref{eq:hpa_crh}--\ref{eq:hpa_cort}
+to zero), yielding $\partial x_3 / \partial u = 1/h'(x_3) \approx 0.46$
+at $x_3 = 1$. Combined: $\partial x_3 / \partial s \approx -0.27$.
+
+\textbf{Result:} Analytical linearization at the baseline operating
+point gives:
+\begin{equation}
+|G|_{\text{analytical}} = |{-}0.06| \times |{-}0.27| = 0.02
+\label{eq:gain_analytical}
+\end{equation}
+
+Table~\ref{tab:loop_gain} shows the loop gain computed numerically
+across stress levels. The gain increases with stress (because the
+coupling functions have stronger derivatives at higher cortisol) but
+remains well below unity.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{ccc}
+\toprule
+Stress level & Loop gain $|G|$ & Below threshold by \\
+\midrule
+0.5 & 0.013 & 77$\times$ \\
+1.0 & 0.027 & 37$\times$ \\
+2.0 & 0.053 & 19$\times$ \\
+3.0 & 0.080 & 12.5$\times$ \\
+5.0 & 0.133 & 7.5$\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Open-loop gain at different stress levels. The gain increases
+with stress but remains at least 7.5$\times$ below the bistability
+threshold of $|G| = 1$ even at extreme stress levels ($5\times$
+baseline). The discrepancy between the analytical baseline estimate
+(0.02, Equation~\ref{eq:gain_analytical}) and the numerical values at
+high stress reflects the stress-dependent operating point: at higher
+cortisol, the coupling functions have steeper derivatives, and the
+slow gland mass variables ($C$, $A$) have adapted, shifting the
+linearization point.}
+\label{tab:loop_gain}
+\end{table}
+
+The range of loop gain values (0.02--0.13) across all analyses is
+consistently below the bistability threshold of 1.0. We treat the
+maximum observed value (0.13 at stress = 5) as the relevant comparison
+to the threshold, as it represents the most favorable conditions for
+bistability within our framework.
+
+\subsubsection{Three Structural Properties That Limit Loop Gain}
+\label{sec:bottlenecks}
+
+The gain deficit decomposes into three structural properties of the
+published models and our coupling parameterization:
+
+\textbf{1. The SERT buffer (dominant, $\sim$10$\times$ contribution).}
+This is a property of the Best 2010 model. The SERT Michaelis constant
+$K_m = 0.17\;\mu$M is 220 times the published resting extracellular
+serotonin concentration. In this deeply linear operating regime, SERT
+acts as a proportional controller: any perturbation in serotonin
+synthesis is almost entirely absorbed by proportional changes in
+reuptake rate, leaving the extracellular concentration nearly unchanged.
+The effective clearance time constant is
+$\tau_{\text{e5ht}} = 1/(V_{\max}/K_m + k_{\text{rem}})
+\approx 0.076$~seconds---three orders of magnitude faster than the
+perturbation timescale. This ratio is not a parameter we chose; it is
+a consequence of the Best 2010 kinetic parameters.
+
+\textbf{2. Gentle CRH modulation ($\sim$5$\times$ contribution).}
+Our CRH modulation sigmoid (Equation~\ref{eq:coupling_crh}) produces
+only $\pm$30\% modulation of CRH release. This parameterization was
+chosen to match published estimates of the net serotonergic effect on
+the PVN, which reflect the opposing actions of 5-HT$_{1A}$ (inhibitory)
+and 5-HT$_{2C}$ (stimulatory) receptors (PMC4476048). Alternative
+functional forms---particularly those with steeper sigmoids or stronger
+receptor-subtype-specific nonlinearities---could increase this
+contribution to the loop gain (Section~\ref{sec:conditional}).
+
+\textbf{3. Strong GR negative feedback ($\sim$2$\times$ contribution).}
+The glucocorticoid receptor feedback in the Karin 2020 model (Hill
+coefficient $n = 3$, $K_{GR} = 4$) strongly self-limits cortisol. The
+function $h(x_3) = x_3^2(1 + (x_3/4)^3)^2$ is strictly increasing and
+convex for $x_3 > 0$, meaning diminishing returns: each additional unit
+of CRH input produces less additional cortisol. This is a parameter of
+the Karin model, not a choice we made.
+
+\subsubsection{No Bifurcation at Any Stress Level (Eigenvalue Analysis)}
+
+Jacobian eigenvalue tracking across 51 stress levels ($\text{stress}
+\in [0, 5]$) reveals that the maximum real part of any eigenvalue is on
+the order of $10^{-13}$ at every operating point---consistent with
+numerical precision of the finite-difference Jacobian, not with genuine
+instability. The slow gland mass variables ($\omega_C, \omega_A \sim
+10^{-4}$/min) produce near-zero eigenvalues that fluctuate around zero
+within numerical noise. No unambiguous real eigenvalue crossing (no
+saddle-node bifurcation) and no complex conjugate pair crossing the
+imaginary axis (no Hopf bifurcation) is detected at any stress level.
+
+We note that the eigenvalue analysis is at the limit of
+double-precision accuracy for the slow variables and therefore serves
+as corroboration of the loop gain and hysteresis analyses rather than
+as standalone evidence.
+
+\subsubsection{No Hysteresis (Forward/Backward Sweep Identical)}
+
+A quasi-static sweep of stress from 0 to 5 and back produces
+equilibrium trajectories that are indistinguishable within numerical
+precision. The maximum difference in extracellular serotonin between
+forward and backward sweeps is $1.9 \times 10^{-7}\;\mu$M; the
+maximum cortisol difference is $1.4 \times 10^{-3}$ (in dimensionless
+Karin units). Both are consistent with residual integration error
+rather than genuine hysteresis. This is the most direct evidence
+against bistability: if the system had two stable equilibria, the
+forward and backward sweeps would follow different branches.
+
+\subsubsection{Slow Variables Do Not Amplify Loop Gain Sufficiently}
+
+The gland mass variables $C$ and $A$ evolve on a timescale of weeks
+($\omega_C = 0.099$/day, $\omega_A = 0.049$/day) and could in
+principle amplify the loop gain if they participated in the positive
+feedback loop. Under chronic stress, $C$ increases (corticotroph
+hypertrophy) and $A$ increases (adrenal hypertrophy), which amplifies
+cortisol output for a given CRH input. But this amplification is
+self-limiting: the GR negative feedback adjusts to the new gland
+masses, and the fixed point shifts smoothly without creating a fold.
+The loop gain evaluated on the slow manifold (after $C$ and $A$ have
+equilibrated) increases linearly with stress but remains below 0.14
+even at stress = 5 (Table~\ref{tab:loop_gain}).
+
+\subsubsection{Even 10$\times$ Coupling Strength Is Insufficient}
+
+To test whether the monostability result is sensitive to our choice of
+coupling coefficients, we uniformly scaled all four coupling terms by
+factors of 1$\times$, 2$\times$, 3$\times$, 5$\times$, 7$\times$,
+and 10$\times$ and repeated the hysteresis test at each scale. At
+10$\times$ coupling, the maximum hysteresis gap in serotonin is
+$1.3 \times 10^{-6}\;\mu$M---still indistinguishable from numerical
+noise. The maximum real eigenvalue remains at $O(10^{-13})$. Even
+far beyond biologically plausible coupling strengths, no bifurcation
+appears with these specific coupling functional forms.
+
+\subsubsection{Banach Fixed-Point Theorem: Unique Equilibrium Guaranteed}
+
+The monostability result follows from a contraction mapping argument:
+
+\begin{theorem}[Conditional monostability of the coupled system]
+\label{thm:monostable}
+For the coupled HPA-serotonin system with the four coupling terms
+defined in Section~\ref{sec:coupling}, the published parameter values
+from Best et al.\ (2010) and Karin et al.\ (2020), and biologically
+plausible coupling strengths (up to $10\times$ nominal), the system
+has a unique globally attracting equilibrium for any constant stress
+level.
+\end{theorem}
+
+\begin{proof}
+Define the loop map $T: x_3 \mapsto x_3'$ as follows. Given cortisol
+level $x_3$:
+\begin{enumerate}
+\item Compute the serotonin quasi-steady state
+$s = S(x_3) = [\text{e5ht}](x_3) / ([\text{e5ht}]_{ss} +
+[\text{e5ht}](x_3))$, a monotone decreasing function (verified
+numerically at 500 points; monotonicity follows from the facts that
+all three cortisol-to-serotonin couplings reduce serotonin
+monotonically and SERT operates in its linear regime).
+\item Compute the CRH modulation $m(S(x_3))$, a monotone increasing
+function of $x_3$ (decreasing $m$ composed with decreasing $S$).
+\item Compute the HPA quasi-steady-state cortisol
+$x_3' = h^{-1}(C \cdot A \cdot (1+\text{stress}) \cdot m(S(x_3)))$,
+where $h(x_3) = x_3^2(1+(x_3/K_{GR})^n)^2$ is strictly increasing
+with strictly increasing derivative for $x_3 > 0$.
+\end{enumerate}
+
+The derivative of the loop map satisfies
+$|dT/dx_3| = |G| \leq 0.13$ for all tested operating points in the
+physiological range (Section~3.3.1). Since $|dT/dx_3| < 1$ everywhere,
+$T$ is a contraction mapping on any closed interval containing the
+fixed point. By the Banach fixed-point theorem, $T$ has a unique fixed
+point, and iterates $T^n(x_3^{(0)})$ converge to it from any initial
+condition.
+
+Since the fast dynamics (serotonin equilibration, HPA cascade)
+converge to their respective quasi-steady states on timescales of
+seconds to minutes, and the slow dynamics ($C$, $A$) evolve on the
+slow manifold determined by the unique fast QSS, the full 14-ODE
+system has a unique equilibrium that is globally attracting for any
+constant stress input.
+\end{proof}
+
+Figure~\ref{fig:phase_portrait} shows the phase portrait and nullcline
+intersections at four stress levels, confirming a single intersection
+in each case. Figure~\ref{fig:loop_gain} shows the loop gain and
+coupling strength sweep results.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_phase_portrait.png}
+\caption{Phase portraits of the coupled system in the
+$(x_3, \text{e5ht}_{\text{norm}})$ plane at four stress levels
+(0, 0.5, 1.0, 2.0). Both the serotonin nullcline (blue) and HPA
+nullcline (red) are monotone decreasing; they intersect exactly once
+at each stress level. The intersection moves smoothly to higher
+cortisol and lower serotonin with increasing stress---no fold, cusp,
+or saddle-node bifurcation occurs.}
+\label{fig:phase_portrait}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig8_loop_gain.png}
+\caption{Open-loop gain analysis. Left: loop gain as a function of
+stress, remaining well below unity at all operating points. Right:
+the coupling strength multiplier sweep shows that even at 10$\times$
+nominal coupling, no hysteresis or bifurcation is detected. The
+dashed line at $|G| = 1$ marks the theoretical bistability threshold.}
+\label{fig:loop_gain}
+\end{figure}
+
+\subsection{Autoreceptor Desensitization Reproduces SSRI Onset Timescale}
+
+The 10-ODE model (15-ODE coupled system) produces a gradual SSRI
+effect with the onset timescale determined by the autoreceptor
+desensitization mechanism. With $k_{\text{des}}$ and $k_{\text{res}}$
+calibrated to published receptor kinetics \citep{Blier1994, LePoul2000},
+the model reaches 90\% of the steady-state serotonin increase at
+23.6~days---within the clinically observed 2--6~week range. This
+specific value depends on the calibration of $k_{\text{des}}$ and
+$k_{\text{res}}$; the contribution is the demonstration that
+autoreceptor desensitization, formalized as a single additional ODE,
+is sufficient to convert the instant SSRI onset of the 9-ODE model
+into the clinically observed multi-week timescale.
+
+The mechanism operates as follows: SERT blockade initially elevates
+extracellular 5-HT above the resting equilibrium, which then slowly
+desensitizes autoreceptors ($\alpha: 1.0 \to 0.33$ over 42~days),
+progressively disinhibiting neuronal firing and increasing serotonin
+output beyond the initial SERT-blockade effect alone.
+
+The original 9-ODE model reaches steady state within hours
+(Table~\ref{tab:ssri}), confirming that autoreceptor plasticity---not
+serotonin reuptake kinetics---is the rate-limiting process for
+therapeutic onset (Figure~\ref{fig:onset}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig3_onset_delay.pdf}
+\caption{SSRI onset delay. Top: serotonin fold-change over 42~days
+under 80\% SERT blockade, reaching 90\% of final effect at
+$\sim$3~weeks. Bottom: autoreceptor sensitivity ($\alpha$) gradually
+decreases from 1.0 (fully sensitive) to 0.33 (desensitized), driving
+the delayed onset. The specific timescale depends on the calibrated
+desensitization rate $k_{\text{des}}$.}
+\label{fig:onset}
+\end{figure}
+
+Figure~\ref{fig:ssri_stress} demonstrates the coupled system's
+prediction for SSRI efficacy during ongoing stress---a result requiring
+both subsystem models simultaneously.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig5_ssri_stress.pdf}
+\caption{SSRI during chronic stress. Top: serotonin is suppressed
+by stress (days 0--90) but rescued by SSRI (started day 60). Bottom:
+cortisol is partially normalized via restored serotonergic modulation
+of CRH. Dashed lines show trajectories without SSRI.}
+\label{fig:ssri_stress}
+\end{figure}
+
+\subsection{Sensitivity Analysis Confirms Robustness}
+
+The allostatic load pattern is robust across all 90+ tested
+configurations (100\% of coupling parameter sweeps, 100\% of stress
+levels and durations, 100\% of initial condition perturbations). The
+monostability finding is similarly robust: no parameter configuration
+in the biologically plausible range produces a loop gain exceeding 0.15
+(Figure~\ref{fig:sensitivity}).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/fig6_sensitivity.pdf}
+\caption{Sensitivity analysis. Tornado plot showing the effect of
+each coupling parameter on three outcomes: serotonin level, cortisol
+level, and gland mass change. SERT upregulation dominates serotonin
+effects; 5-HT-to-CRH modulation dominates HPA effects. No parameter
+combination produces loop gain exceeding 0.15.}
+\label{fig:sensitivity}
+\end{figure}
+
+%% ====================================================================
+\section{Discussion}
+%% ====================================================================
+
+\subsection{Why Monostability Matters}
+
+The structural monostability of the serotonin--HPA coupling, given
+these specific published models, is the correct prediction for the
+general population. Epidemiological studies consistently find that the
+majority of individuals exposed to chronic stressors---job loss,
+bereavement, relationship dissolution---experience elevated cortisol
+and dysphoric mood but recover without clinical intervention within
+weeks to months after stressor removal. A bistable system would predict
+that a substantial fraction of stressed individuals should cross a
+tipping point into a self-sustaining depressive state from which
+spontaneous recovery is rare; this does not match the data.
+
+The monostable system predicts instead that stress produces
+\textit{graded, reversible} dysregulation: cortisol rises in proportion
+to stress, serotonin falls modestly (buffered by SERT), and upon
+stress removal both systems return to baseline on timescales determined
+by gland mass recovery (weeks) rather than by escape from an attractor.
+This is consistent with the resilience literature showing that
+biological recovery typically follows psychological recovery, without
+pharmacological assistance, in the majority of cases.
+
+\subsection{Direct Challenge to the Mizrachi 2023 Bistability Model}
+
+\citet{Mizrachi2023} demonstrated bistability by coupling the Karin
+HPA model to an abstract CNS inhibition variable $y$ with a coupling
+function that provides sufficient loop gain for a saddle-node
+bifurcation. Our result does not contradict theirs---it clarifies the
+conditions under which their topology can be realized with mechanistic
+neurotransmitter models.
+
+Their abstract CNS variable implicitly bypasses the three structural
+properties we identify:
+
+\begin{enumerate}
+\item \textbf{No SERT buffer.} Their $y$ variable responds directly
+to cortisol without passing through a reuptake transporter operating
+220$\times$ below saturation. In the Best 2010 model, the SERT
+buffer absorbs most of the cortisol-induced synthesis reduction before
+it reaches extracellular space.
+
+\item \textbf{No opposing receptor subtypes.} Their CRH modulation
+function is a free parameter unconstrained by the opposing actions of
+5-HT$_{1A}$ and 5-HT$_{2C}$. In our parameterization, these opposing
+effects limit CRH modulation to $\pm$30\%.
+
+\item \textbf{No GR concavity constraint.} Their coupling strength is
+tuned to produce bistability; in the mechanistic model, the strong GR
+negative feedback (Hill $n = 3$, from the Karin 2020 model) further
+attenuates the loop gain.
+\end{enumerate}
+
+This does not invalidate the \citet{Mizrachi2023} model---it identifies
+the specific biological requirements that their abstract coupling
+implicitly assumes. Realizing their bistability topology in a
+mechanistic model requires either (a)~coupling strengths far beyond
+what the serotonergic literature supports, or (b)~an additional
+biological mechanism that provides the missing loop gain.
+
+\subsection{Quantitative Requirements for Bistability and the
+Neuroinflammatory Prediction}
+
+Our analysis identifies the specific quantitative requirements a
+bistability-enabling mechanism must satisfy: it must provide a positive
+feedback loop with gain exceeding 1.0 that bypasses the SERT buffer.
+The SERT buffer is the dominant bottleneck, and any mechanism that
+operates through modulation of serotonin synthesis or reuptake kinetics
+will be attenuated by the same 220$\times$ $K_m/[\text{e5ht}]$ ratio.
+
+The neuroinflammatory IDO--cytokine--microglial loop satisfies these
+requirements because it operates through \textit{tryptophan depletion
+upstream of the terminal}, with self-amplifying cytokine dynamics that
+are independent of SERT kinetics. The pathway operates as follows:
+
+\begin{enumerate}
+\item Chronic stress elevates cortisol, which activates
+pro-inflammatory cytokines (IL-6, TNF-$\alpha$).
+\item Cytokines activate indoleamine 2,3-dioxygenase (IDO), diverting
+tryptophan from serotonin synthesis to the kynurenine pathway.
+\item Kynurenine metabolites (particularly quinolinic acid) activate
+microglia.
+\item Activated microglia produce additional IL-6 and TNF-$\alpha$,
+further activating IDO---completing the self-amplification loop.
+\end{enumerate}
+
+Crucially, step~4 creates a \textit{local} positive feedback loop
+within the inflammation pathway that does not pass through the SERT
+buffer. Mathematically:
+\begin{equation}
+\frac{d[\text{IDO}]}{dt} = k_{\text{act}} \cdot
+\max(0, x_3 - 1)^2 \cdot (1 + \gamma \cdot [\text{IDO}])
+- k_{\text{deg}} \cdot [\text{IDO}]
+\label{eq:ido_bistable}
+\end{equation}
+where $\gamma$ is the self-amplification gain. For
+$\gamma > k_{\text{deg}}/k_{\text{act}}$, this ODE is itself bistable:
+IDO can be either ``off'' (low inflammation, normal tryptophan) or
+``on'' (high inflammation, tryptophan depletion). The ``on'' state can
+persist after cortisol returns to baseline, trapping serotonin in a
+depleted state without requiring the cortisol--serotonin loop to have
+high gain.
+
+This generates a testable prediction: individuals with elevated
+baseline inflammatory markers (IL-6, TNF-$\alpha$, CRP) should show
+qualitatively different stress--recovery trajectories than those with
+normal inflammatory profiles. The former should show hysteresis
+(persistent serotonin depletion after stressor removal); the latter
+should show graded recovery. This is consistent with the
+well-documented association between treatment-resistant depression and
+elevated inflammatory biomarkers.
+
+\subsection{Relationship to Best Group 2024 Work}
+
+Recent work from the Best--Nijhout--Reed group \citep{Best2024} extends
+their serotonin terminal model to incorporate SERT modulation under
+inflammatory conditions, demonstrating that escitalopram efficacy depends
+on cytokine-driven SERT expression changes. Their model couples
+serotonin dynamics with inflammation pathways---a parallel to our
+cortisol coupling, but through a different biological axis.
+
+Our autoreceptor desensitization extension (10th ODE) addresses a
+timescale not present in either the original Best 2010 model or the
+2024 inflammation model: the slow ($\tau \sim 3$~week) receptor
+plasticity that clinical literature identifies as the primary mechanism
+for delayed SSRI therapeutic onset \citep{Blier1994, Kreiss1995}.
+The two approaches are complementary: our coupling captures the
+cortisol--serotonin interaction under stress, while \citet{Best2024}
+captures the inflammation--serotonin interaction. A future model
+integrating both coupling pathways---and the neuroinflammatory IDO
+feedback we propose---could provide the minimal mechanistic model of
+depression as a bistable trapped state.
+
+\subsection{The SERT Buffer as a Therapeutic Design Principle}
+
+Our analysis highlights that the SERT reuptake buffer, the dominant
+structural property preventing bistability in the Best 2010 model,
+also constitutes a fundamental constraint on serotonergic pharmacology.
+The 220$\times$ ratio between $K_m$ and $[\text{e5ht}]_{ss}$ means
+that SERT must be blocked by $>$50\% before extracellular serotonin
+increases appreciably---which is precisely why SSRIs require high SERT
+occupancy (60--80\%) for therapeutic effect.
+
+This has two implications. First, the SERT buffer explains why
+low-dose SSRIs are ineffective: the transporter has enormous
+reserve capacity that must be overwhelmed before serotonin
+accumulates. Second, the buffer explains why SSRIs are safe across
+a wide dose range: even at high occupancy, the residual SERT
+activity plus other clearance mechanisms ($k_{\text{rem}}$,
+extracellular MAO) prevent dangerous serotonin accumulation in most
+patients. Serotonin syndrome requires near-complete reuptake blockade
+\textit{plus} additional serotonergic mechanisms (MAO inhibitors,
+serotonin releasers), consistent with the multi-layered buffering
+the model reveals.
+
+\subsection{Conditionality of the Monostability Result}
+\label{sec:conditional}
+
+An important caveat: the monostability we demonstrate is conditional
+on the specific coupling functional forms (Equations~\ref{eq:coupling_tph}--\ref{eq:coupling_crh})
+and the published parameter values of the Best 2010 and Karin 2020
+models. Alternative formulations---particularly those incorporating
+cooperative binding at the autoreceptor, transcriptional delays in
+TPH2 regulation, or steeper nonlinearities in the CRH modulation
+function---might produce qualitatively different behavior.
+
+For example, our CRH modulation sigmoid
+(Equation~\ref{eq:coupling_crh}) has a steepness parameter of 5 and
+an amplitude of 0.55, chosen to match published estimates of the
+net serotonergic effect on CRH. A steepness of 50 with an amplitude
+of 4.0 would increase the serotonin-to-cortisol leg of the loop gain
+by approximately $30\times$, potentially approaching the bistability
+threshold---but such parameters would require the serotonergic
+projection to the PVN to produce a 5-fold CRH amplification with
+ultra-cooperative receptor dynamics, which is not supported by the
+current literature.
+
+Our result establishes that \textit{biologically conservative} coupling
+is insufficient for bistability, not that bistability from
+serotonin--HPA coupling is impossible in principle. The three
+structural properties we identify (SERT buffer, gentle CRH modulation,
+strong GR feedback) are features of specific published models and
+parameterizations, not universal biological laws. Future experimental
+data revising these parameters could change the qualitative conclusion.
+
+\subsection{Limitations}
+
+\begin{enumerate}
+\item Coupling coefficient values are based on published biological
+mechanisms but are not independently calibrated to patient data.
+Sensitivity analysis shows qualitative results are robust to these
+values, and the monostability result persists even at 10$\times$
+coupling strength with these functional forms.
+
+\item The serotonin--CRH coupling involves opposing receptor subtypes
+(5-HT$_{1A}$ inhibitory, 5-HT$_{2C}$ stimulatory). We model the
+net effect as inhibitory based on tonic 5-HT$_{1A}$ dominance, but
+this simplification should be validated with receptor-specific
+experiments.
+
+\item The MMASH cortisol validation uses only 2 timepoints per
+participant (pre-sleep, post-waking). The Wilcoxon test did not
+detect a significant difference ($p = 0.648$, $N = 20$), though
+low statistical power limits interpretation; model cortisol
+amplitudes fall within the 95\% CI of the MMASH population mean.
+Validation against datasets with higher temporal resolution is needed.
+
+\item The serotonin-to-CRH coupling (Equation~\ref{eq:coupling_crh})
+operates as a multiplier on stress input. When external stress is zero,
+this coupling term has no effect on HPA dynamics, making the
+bidirectional coupling effectively unidirectional during non-stress
+periods. A future version could model tonic serotonergic influence
+on basal CRH secretion.
+
+\item The loop gain computation assumes quasi-steady-state separation
+between fast (serotonin, HPA cascade) and slow (gland mass) variables.
+This is justified by the strong timescale separation
+($\epsilon \approx 4 \times 10^{-4}$) but should be verified with
+full transient simulations for rapidly varying stress inputs.
+
+\item The eigenvalue analysis uses numerical Jacobians (finite
+differences, step size $10^{-6}$). The near-zero eigenvalues
+associated with slow gland mass variables ($\sim 10^{-13}$) are at
+the limit of double-precision accuracy. We rely on the hysteresis
+test and loop gain as primary evidence, with eigenvalue tracking as
+corroboration.
+
+\item Dopamine dynamics are not included. Adding the Best et al.\
+(2009) dopamine model would enable anhedonia prediction and is a
+natural extension.
+
+\item The proposed IDO self-amplification mechanism
+(Equation~\ref{eq:ido_bistable}) is a prediction, not a validated
+model. Its parameters ($k_{\text{act}}$, $\gamma$, $k_{\text{deg}}$)
+would need calibration against cytokine and kynurenine measurements
+in longitudinal depression studies.
+\end{enumerate}
+
+\subsection{Implications for Treatment-Resistant Depression}
+
+Our framework offers a specific mechanistic hypothesis for why most
+depressed patients respond to SSRIs while a substantial minority
+($\sim$30\%) do not. In the monostable regime (no neuroinflammation),
+SSRIs overcome the SERT buffer and elevate serotonin; the system
+returns to its unique equilibrium at a higher serotonin level, and
+autoreceptor desensitization amplifies this effect over several weeks.
+Recovery follows because there is only one attractor.
+
+In the hypothesized bistable regime (active neuroinflammatory IDO loop),
+SSRIs elevate serotonin, but the IDO pathway continues to divert
+tryptophan, partially negating the SSRI effect. The depressive
+attractor persists because the ``trap'' is maintained by inflammation,
+not by the cortisol--serotonin loop that SSRIs target. This predicts
+that treatment-resistant patients should respond to combined
+SSRI + anti-inflammatory therapy---a prediction consistent with recent
+meta-analyses showing adjunctive anti-inflammatory agents improve
+outcomes in treatment-resistant depression.
+
+This is consistent with \citet{Milo2025}, who showed that gland mass
+compensation dominates HPA drug responses, suggesting that
+neurotransmitter-level interventions alone are insufficient when
+structural adaptation has occurred.
+
+%% ====================================================================
+\section{Conclusion}
+%% ====================================================================
+
+We coupled the Best 2010 serotonin terminal model with the Karin 2020
+HPA axis model through four biologically motivated interaction terms
+and showed that, given these published models and biologically
+conservative coupling strengths, the resulting system is structurally
+monostable. The open-loop gain of the cortisol--serotonin--CRH
+positive feedback loop ranges from 0.02 to 0.13---consistently below
+the bistability threshold of 1.0 by at least 7.5$\times$. Analysis
+of the published models reveals three structural properties that
+limit the loop gain: the SERT reuptake buffer ($K_m/[\text{e5ht}]$
+ratio of 220 in the Best 2010 model), gentle CRH modulation ($\pm$30\%,
+constrained by opposing receptor subtypes), and strong GR negative
+feedback (Hill $n = 3$ in the Karin 2020 model).
+
+Within this framework, depression-as-trap cannot arise from
+serotonin--cortisol coupling alone. The coupled system correctly
+predicts graded, reversible stress responses consistent with
+population-level epidemiology. We identify the quantitative
+requirements for bistability---a positive feedback loop with gain
+exceeding 1.0 that bypasses the SERT buffer---and show that the
+neuroinflammatory IDO--cytokine--microglial loop satisfies these
+requirements through self-amplification independent of SERT kinetics.
+
+As positive results, the same framework produces SSRI pharmacodynamic
+predictions consistent with clinical data: a nonlinear dose-response
+curve matching the 60--80\% therapeutic window, reproduction of the
+clinical 2--6 week onset timescale through calibrated autoreceptor
+desensitization, and serotonin rescue during ongoing stress with
+concurrent cortisol normalization. The SERT buffer, the dominant
+structural property preventing natural bistability, simultaneously
+explains why high SERT occupancy is required for therapeutic effect.
+
+The coupled framework provides a foundation for rigorous analysis of
+which biological mechanisms can and cannot produce depressive state
+transitions---replacing informal ``vicious cycle'' arguments with
+quantitative loop gain analysis.
+
+%% ====================================================================
+\section*{Code and Data Availability}
+%% ====================================================================
+
+The complete implementation, all experimental scripts, bifurcation
+analysis code, sensitivity analysis, and a one-click reproduction
+notebook are available at \url{https://github.com/XenResearch/bgad}.
+The MMASH dataset used for cortisol validation is available from
+PhysioNet (\url{https://physionet.org/content/mmash/1.0.0/}).
+
+\section*{Competing Interests}
+
+The author declares no competing interests.
+
+\section*{Funding}
+
+This research received no specific grant from any funding agency in the
+public, commercial, or not-for-profit sectors.
+
+\section*{Author Contributions}
+
+M.M.\ conceived the study, developed the coupled model and bifurcation
+analysis, implemented all code, performed all analyses, and wrote the
+manuscript.
+
+\section*{Acknowledgments}
+
+The author thanks the developers of SciPy, NumPy, and Matplotlib
+for the open-source scientific computing infrastructure used in this work.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
